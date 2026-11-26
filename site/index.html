@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09090d">
+<title>FELTAR — Mobile</title>
+<style>
+:root{color-scheme:dark;--bg:#09090d;--panel:#12121a;--panel2:#191923;--line:#292936;--text:#f4f1fa;--muted:#9994a8;--violet:#b889ff;--gold:#d8bd83}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#34214b 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,sans-serif;min-height:100dvh}
+.app{max-width:760px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+header{height:68px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);flex-shrink:0}
+.logo{width:40px;height:40px;border-radius:14px;background:linear-gradient(145deg,#33204a,#17131f);border:1px solid #6d4b8e;display:grid;place-items:center;color:#e6cfff;font-size:22px}
+.brand{font-weight:800;letter-spacing:.16em}.sub{font-size:11px;color:var(--muted);letter-spacing:.12em}.status{margin-left:auto;color:#a7e6ad;font-size:12px}
+main{flex:1;display:flex;flex-direction:column;min-height:0}
+.welcome{text-align:center;padding:26px 8px 18px}.orb{width:76px;height:76px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#e2c7ff,#8655bb 38%,#251b35 72%);box-shadow:0 0 35px #a36be344;font-size:30px}.welcome h1{font-size:22px;margin:0 0 4px}.welcome p{margin:0;color:var(--muted);font-size:13px}
+#messages{flex:1;overflow:auto;padding:8px 2px 20px;display:flex;flex-direction:column;gap:12px;min-height:180px}
+.bubble{max-width:88%;padding:12px 14px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere}.bubble small{display:block;font-size:10px;letter-spacing:.1em;color:var(--muted);margin-bottom:4px}.ai{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-top-left-radius:5px}.user{align-self:flex-end;background:#30223f;border:1px solid #5c4273;border-top-right-radius:5px}
+.composer{position:sticky;bottom:0;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 18%)}
+form#chat{display:flex;align-items:flex-end;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:8px}
+textarea{flex:1;resize:none;max-height:130px;min-height:42px;border:0;outline:0;background:transparent;color:var(--text);font:inherit;padding:9px 6px}
+button{border:0;color:var(--text);cursor:pointer;font:inherit}.send{width:44px;height:44px;border-radius:15px;background:linear-gradient(145deg,#bd91f1,#8052ad);font-size:20px}.send:disabled{opacity:.5}
+.tools{display:flex;justify-content:space-between;align-items:center;padding:8px 4px;color:var(--muted);font-size:11px}.toolbtn{background:transparent;color:var(--muted);padding:8px 10px;border:1px solid var(--line);border-radius:12px}.toolbtn.active{border-color:var(--violet);color:#e6cfff;background:#33204a}.voice-tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding-top:7px}.micbtn{background:#21182c;color:#e8d8ff;border-color:#694b83}.micbtn.recording{background:#57242c;color:#ffd6dc;border-color:#bd5968;animation:pulse 1.2s infinite}@keyframes pulse{50%{opacity:.65}}
+#gate{position:fixed;inset:0;background:#09090df5;display:grid;place-items:center;padding:24px;z-index:5}#gate.hidden{display:none}.gatecard{width:min(100%,390px);padding:24px;border-radius:24px;background:var(--panel);border:1px solid var(--line)}.gatecard h2{margin:0 0 6px}.gatecard p{color:var(--muted);font-size:13px}.gatecard input{width:100%;padding:14px;border-radius:12px;background:#09090d;border:1px solid var(--line);color:var(--text);font:inherit;margin:10px 0}.gatecard button{width:100%;padding:13px;border-radius:12px;background:#9b6cc9;font-weight:700}#gateError{color:#ff9d9d;min-height:20px;font-size:12px}
+@media(min-width:650px){.app{padding-left:24px;padding-right:24px}.welcome{padding-top:38px}.bubble{max-width:78%}}
+</style>
+</head>
+<body>
+<div id="gate"><div class="gatecard"><div class="logo">✧</div><h2>Connexion FELTAR</h2><p>Entre l’adresse HTTPS du tunnel affichée par Kali, puis ton code d’accès temporaire.</p><input id="apiUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://....trycloudflare.com" aria-label="Adresse HTTPS du serveur FELTAR"><input id="token" type="password" autocomplete="current-password" placeholder="Code d'accès" aria-label="Code d'accès"><button id="unlock">Se connecter</button><div id="gateError"></div></div></div>
+<div class="app">
+<header><div class="logo">✧</div><div><div class="brand">FELTAR</div><div class="sub">INTELLIGENCE LOCALE</div></div><div class="status" id="status">● En attente</div></header>
+<main>
+<div class="welcome"><div class="orb">✧</div><h1>Je suis là. Parle-moi.</h1><p>Qwen local · Conversation privée sur ton réseau Wi-Fi</p></div>
+<div id="messages" aria-live="polite"><div class="bubble ai"><small>FELTAR</small>Bonjour ! Je suis prêt à discuter avec toi.</div></div>
+<div class="composer"><form id="chat"><textarea id="message" rows="1" maxlength="4000" placeholder="Écris ton message à FELTAR…" required></textarea><button class="send" id="send" aria-label="Envoyer">➤</button></form><div class="tools"><span id="voiceStatus">Voix française Siwis · micro local</span></div><div class="voice-tools"><button type="button" class="toolbtn micbtn" id="micBtn">🎙 Parler</button><button type="button" class="toolbtn" id="autoVoice" aria-pressed="false">🔊 Voix auto : non</button><button type="button" class="toolbtn" id="readLast">Lire la réponse</button></div></div>
+</main>
+</div>
+<script>
+const $=id=>document.getElementById(id);let accessToken=sessionStorage.getItem("feltar-mobile-token")||"";let apiBase=sessionStorage.getItem("feltar-mobile-api")||"";let lastAnswer="";let autoVoice=false;let recorder=null;let micStream=null;let audioUrl=null;
+function bubble(who,text){const el=document.createElement("div");el.className="bubble "+(who==="FELTAR"?"ai":"user");const label=document.createElement("small");label.textContent=who;const body=document.createElement("div");body.textContent=text;el.append(label,body);$("messages").append(el);$("messages").scrollTop=$("messages").scrollHeight;return el}
+function gate(show){$("gate").classList.toggle("hidden",!show)}
+function api(path){return apiBase+path}
+$("apiUrl").value=apiBase;
+async function health(){if(!apiBase){$("status").textContent="● Serveur à connecter";return}try{const r=await fetch(api("/api/health"));const d=await r.json();$("status").textContent=d.ok?"● Serveur prêt":"● Indisponible"}catch{$("status").textContent="● Hors ligne"}}
+$("unlock").onclick=()=>{let endpoint=$("apiUrl").value.trim();while(endpoint.endsWith("/"))endpoint=endpoint.slice(0,-1);const value=$("token").value.trim();let parsed;try{parsed=new URL(endpoint)}catch{$("gateError").textContent="Adresse HTTPS invalide.";return}if(parsed.protocol!=="https:"||!parsed.hostname){$("gateError").textContent="Utilise une adresse HTTPS du tunnel.";return}if(value.length<16){$("gateError").textContent="Code invalide.";return}apiBase=endpoint;accessToken=value;sessionStorage.setItem("feltar-mobile-api",apiBase);sessionStorage.setItem("feltar-mobile-token",value);gate(false);$("gateError").textContent="";health()};
+if(accessToken&&apiBase){gate(false)}else{gate(true)}
+async function sendMessage(message){
+ if(!message.trim())return;
+ bubble("Toi",message);const wait=bubble("FELTAR","Je réfléchis…");$("send").disabled=true;$("status").textContent="● Réflexion…";
+ try{
+  const r=await fetch(api("/api/chat"),{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+accessToken},body:JSON.stringify({message})});
+  const d=await r.json();wait.remove();
+  if(r.status===401){sessionStorage.removeItem("feltar-mobile-token");accessToken="";gate(true);throw new Error("Code d'accès refusé. Vérifie le code du terminal.")}
+  if(!r.ok||!d.ok)throw new Error(d.error||"Erreur du moteur");
+  lastAnswer=d.answer;bubble("FELTAR",d.answer);$("status").textContent="● Réponse prête";
+  if(autoVoice) await speakAnswer(lastAnswer);
+ }catch(err){wait.remove();bubble("FELTAR","Je n'ai pas pu répondre : "+err.message);$("status").textContent="● Erreur"}
+ finally{$("send").disabled=false;$("message").focus()}
+}
+$("chat").addEventListener("submit",async e=>{e.preventDefault();const message=$("message").value.trim();$("message").value="";await sendMessage(message)});
+$("message").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("chat").requestSubmit()}});
+async function speakAnswer(text){
+ if(!text)return;
+ const button=$("readLast");button.disabled=true;
+ try{
+  const response=await fetch(api("/api/voice"),{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+accessToken},body:JSON.stringify({message:text})});
+  if(!response.ok){let detail="Lecture Piper impossible.";try{const data=await response.json();detail=data.error||detail}catch{}throw new Error(detail)}
+  const audioBlob=await response.blob();if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(audioBlob);
+  const audio=new Audio(audioUrl);audio.onended=()=>{if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl=null}};
+  await audio.play();
+ }catch(error){bubble("FELTAR","Voix Siwis indisponible : "+error.message)}
+ finally{button.disabled=false}
+}
+$("readLast").onclick=()=>speakAnswer(lastAnswer);
+$("autoVoice").onclick=()=>{autoVoice=!autoVoice;$("autoVoice").classList.toggle("active",autoVoice);$("autoVoice").setAttribute("aria-pressed",String(autoVoice));$("autoVoice").textContent=autoVoice?"🔊 Voix auto : oui":"🔊 Voix auto : non";$("voiceStatus").textContent=autoVoice?"Réponses lues avec la voix française Siwis":"Voix française Siwis · micro local"};
+async function stopMicAndTranscribe(){
+ if(!recorder)return;
+ const current=recorder;recorder=null;
+ if(current.state!=="inactive")current.stop();
+ $("micBtn").classList.remove("recording");$("micBtn").textContent="⏳ Transcription…";$("micBtn").disabled=true;
+ current.addEventListener("dataavailable",async event=>{
+  if(!event.data||!event.data.size)return;
+  try{
+   $("voiceStatus").textContent="Whisper transcrit ta voix sur Kali…";
+   const response=await fetch(api("/api/transcribe"),{method:"POST",headers:{"Authorization":"Bearer "+accessToken,"Content-Type":event.data.type||"audio/webm"},body:event.data});
+   const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||"Transcription impossible");
+   $("message").value=data.text;$("voiceStatus").textContent="Tu as dit : "+data.text;
+   await sendMessage(data.text);
+  }catch(error){bubble("FELTAR","Micro : "+error.message);$("voiceStatus").textContent="Vérifie l'autorisation du microphone."}
+  finally{if(micStream){micStream.getTracks().forEach(track=>track.stop());micStream=null}$("micBtn").disabled=false;$("micBtn").textContent="🎙 Parler"}
+ },{once:true});
+}
+$("micBtn").onclick=async()=>{
+ if(recorder){await stopMicAndTranscribe();return}
+ try{
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error("Ce navigateur ne permet pas l'enregistrement audio. Essaie Chrome à jour en HTTPS ou sur localhost.");
+  micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  const preferred=["audio/webm;codecs=opus","audio/webm","audio/mp4"].find(type=>MediaRecorder.isTypeSupported(type));
+  recorder=preferred?new MediaRecorder(micStream,{mimeType:preferred}):new MediaRecorder(micStream);
+  recorder.start();$("micBtn").classList.add("recording");$("micBtn").textContent="⏹ Arrêter l'écoute";$("voiceStatus").textContent="Micro actif — parle, puis appuie pour envoyer.";
+  recorder.addEventListener("error",()=>{if(micStream)micStream.getTracks().forEach(track=>track.stop());micStream=null;recorder=null;$("micBtn").classList.remove("recording");$("micBtn").textContent="🎙 Parler";$("voiceStatus").textContent="Erreur du microphone."});
+ }catch(error){if(micStream)micStream.getTracks().forEach(track=>track.stop());micStream=null;bubble("FELTAR","Microphone : "+error.message);$("voiceStatus").textContent="Autorise le microphone dans ton navigateur."}
+};
+health();
+</script>
+</body>
+</html>
